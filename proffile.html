@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Профиль пользователя</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .menu {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 15px 30px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .menu h1 a {
+            margin: 0;
+            font-size: 24px;
+            color: #764ba2;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .menu input {
+            padding: 10px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 25px;
+            flex-grow: 1;
+            max-width: 400px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .menu input:focus {
+            border-color: #764ba2;
+            outline: none;
+        }
+
+        .menu button {
+            padding: 10px 25px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-weight: 600;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .menu button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .menu button a {
+            color: white;
+            text-decoration: none;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .profile-container {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+            margin-bottom: 40px;
+        }
+
+        .profile-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 40px;
+            color: white;
+            text-align: center;
+            position: relative;
+        }
+
+        .profile-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: white;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            color: #764ba2;
+            border: 5px solid white;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .profile-name {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .profile-email {
+            font-size: 18px;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+
+        .profile-info {
+            padding: 40px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        .info-card {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            transition: transform 0.3s, box-shadow 0.3s;
+            border: 1px solid #e9ecef;
+        }
+
+        .info-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        }
+
+        .info-card h3 {
+            color: #764ba2;
+            margin-bottom: 20px;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .info-group {
+            margin-bottom: 20px;
+        }
+
+        .info-group:last-child {
+            margin-bottom: 0;
+        }
+
+        .info-group label {
+            display: block;
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .info-group .value {
+            font-size: 18px;
+            color: #333;
+            font-weight: 600;
+            padding: 12px;
+            background: white;
+            border-radius: 10px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            transition: transform 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: scale(1.05);
+        }
+
+        .stat-card .number {
+            font-size: 36px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .stat-card .label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .profile-actions {
+            padding: 30px 40px;
+            background: #f8f9fa;
+            border-top: 1px solid #e9ecef;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .action-btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s;
+            text-decoration: none;
+        }
+
+        .btn-edit {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .btn-settings {
+            background: #2196F3;
+            color: white;
+        }
+
+        .btn-purchases {
+            background: #FF9800;
+            color: white;
+        }
+
+        .btn-logout {
+            background: #f44336;
+            color: white;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .loading {
+            text-align: center;
+            padding: 100px 20px;
+            color: #666;
+            font-size: 18px;
+        }
+
+        .error {
+            text-align: center;
+            padding: 100px 20px;
+            color: #f44336;
+            font-size: 18px;
+        }
+
+        .error button {
+            margin-top: 20px;
+            padding: 10px 30px;
+            background: #764ba2;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .recent-activity {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+            margin-top: 40px;
+        }
+
+        .recent-activity h2 {
+            color: #333;
+            margin-bottom: 25px;
+            font-size: 24px;
+        }
+
+        .activity-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            gap: 15px;
+        }
+
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+
+        .activity-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .activity-content {
+            flex: 1;
+        }
+
+        .activity-title {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .activity-time {
+            font-size: 14px;
+            color: #888;
+        }
+
+        @media (max-width: 768px) {
+            .menu {
+                flex-wrap: wrap;
+                gap: 10px;
+            }
+
+            .menu input {
+                max-width: 100%;
+                order: 3;
+                width: 100%;
+            }
+
+            .profile-info {
+                grid-template-columns: 1fr;
+                padding: 20px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .profile-actions {
+                flex-direction: column;
+            }
+
+            .action-btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+
+        /* Тема */
+        .dark-theme {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+        }
+
+        .dark-theme .menu {
+            background: rgba(30, 30, 46, 0.95);
+        }
+
+        .dark-theme .profile-container {
+            background: #1e1e2e;
+            color: white;
+        }
+
+        .dark-theme .info-card {
+            background: #252542;
+            border-color: #333355;
+        }
+
+        .dark-theme .info-group .value {
+            background: #1a1a2e;
+            color: white;
+            border-color: #333355;
+        }
+
+        .dark-theme .recent-activity {
+            background: #1e1e2e;
+        }
+
+        .dark-theme .activity-item {
+            border-color: #333355;
+        }
+
+        .dark-theme .activity-title {
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="menu">
+        <h1><a href="index.html">GameStore</a></h1>
+        <input type="text" id="searchInput" placeholder="🔍 Поиск...">
+        <button id="searchButton">Найти</button>
+        <button><a href="catalog.html">🎮 Каталог</a></button>
+        <button><a href="profile.html">👤 Профиль</a></button>
+        <button class="btn-logout" id="logoutBtn">🚪 Выйти</button>
+        <button class="lamp" id="themeToggle">🌙</button>
+    </div>
+
+    <div class="container">
+        <div id="profileContent">
+            <div class="loading">
+                <div style="font-size: 48px; margin-bottom: 20px;">⏳</div>
+                Загрузка профиля...
+            </div>
+        </div>
+
+        <div class="recent-activity" id="recentActivity" style="display: none;">
+            <h2>📋 Последняя активность</h2>
+            <div id="activityList">
+                <!-- Активность загружается через JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentUser = null;
+
+        // Загружаем страницу
+        document.addEventListener('DOMContentLoaded', function () {
+            console.log('Загружаем профиль...');
+            checkAuth();
+            setupEventListeners();
+        });
+
+        // Проверка авторизации
+        function checkAuth() {
+            const userData = localStorage.getItem('user');
+            if (userData) {
+                try {
+                    currentUser = JSON.parse(userData);
+                    console.log('Пользователь:', currentUser);
+                    loadUserProfile();
+                } catch (e) {
+                    console.error('Ошибка парсинга:', e);
+                    showError('Ошибка загрузки данных пользователя');
+                }
+            } else {
+                showError('Сначала войдите в систему');
+                setTimeout(() => {
+                    window.location.href = 'login.html';
+                }, 2000);
+            }
+        }
+
+        // Загружаем профиль пользователя
+        async function loadUserProfile() {
+            try {
+                if (!currentUser || !currentUser.email) {
+                    throw new Error('Нет данных пользователя');
+                }
+
+                const response = await fetch(`/api/profile/${encodeURIComponent(currentUser.email)}`);
+                const data = await response.json();
+
+                if (response.ok && data.success) {
+                    displayUserProfile(data.user);
+                    loadRecentActivity();
+                } else {
+                    // Если API не работает, показываем данные из localStorage
+                    displayUserProfile(currentUser);
+                    showWarning('Используются данные из кэша');
+                }
+            } catch (error) {
+                console.error('Ошибка загрузки профиля:', error);
+                // Показываем данные из localStorage как fallback
+                if (currentUser) {
+                    displayUserProfile(currentUser);
+                    showWarning('Сервер недоступен, показаны последние сохраненные данные');
+                } else {
+                    showError('Не удалось загрузить профиль');
+                }
+            }
+        }
+
+        // Отображение профиля пользователя
+        function displayUserProfile(user) {
+            const profileContent = document.getElementById('profileContent');
+
+            // Полное имя
+            const fullName = `${user.name || ''} ${user.surname || ''}`.trim() || 'Не указано';
+
+            // Форматируем дату
+            let formattedDate = 'Не указана';
+            if (user.date) {
+                try {
+                    const date = new Date(user.date);
+                    formattedDate = date.toLocaleDateString('ru-RU', {
+                        day: 'numeric',
+                        month: 'long',
+                        year: 'numeric'
+                    });
+                } catch (e) {
+                    formattedDate = user.date;
+                }
+            }
+
+            // Дата регистрации
+            let registrationDate = 'Неизвестно';
+            if (user.created_at) {
+                try {
+                    const date = new Date(user.created_at);
+                    registrationDate = date.toLocaleDateString('ru-RU', {
+                        day: 'numeric',
+                        month: 'long',
+                        year: 'numeric'
+                    });
+                } catch (e) {
+                    registrationDate = user.created_at;
+                }
+            }
+
+            const html = `
+                <div class="profile-container">
+                    <div class="profile-header">
+                        <div class="profile-avatar">
+                            ${fullName.charAt(0).toUpperCase()}
+                        </div>
+                        <div class="profile-name">${fullName}</div>
+                        <div class="profile-email">📧 ${user.email || 'Не указан'}</div>
+                        <div style="margin-top: 10px; opacity: 0.8;">
+                            👤 Участник с ${registrationDate}
+                        </div>
+                    </div>
+
+                    <div class="profile-info">
+                        <div class="info-card">
+                            <h3>👤 Основная информация</h3>
+                            <div class="info-group">
+                                <label>Фамилия</label>
+                                <div class="value">${user.name || 'Не указана'}</div>
+                            </div>
+                            <div class="info-group">
+                                <label>Имя</label>
+                                <div class="value">${user.surname || 'Не указано'}</div>
+                            </div>
+                            <div class="info-group">
+                                <label>Дата рождения</label>
+                                <div class="value">${formattedDate}</div>
+                            </div>
+                            <div class="info-group">
+                                <label>Телефон</label>
+                                <div class="value">${user.number || 'Не указан'}</div>
+                            </div>
+                        </div>
+
+                        <div class="info-card">
+                            <h3>📧 Контактные данные</h3>
+                            <div class="info-group">
+                                <label>Email</label>
+                                <div class="value">${user.email || 'Не указан'}</div>
+                            </div>
+                            <div class="info-group">
+                                <label>ID пользователя</label>
+                                <div class="value">${user.id || 'Не указан'}</div>
+                            </div>
+                            <div class="info-group">
+                                <label>Статус аккаунта</label>
+                                <div class="value" style="color: #4CAF50; font-weight: bold;">✅ Активен</div>
+                            </div>
+                        </div>
+
+                        <div class="info-card">
+                            <h3>📊 Статистика</h3>
+                            <div class="stats-grid">
+                                <div class="stat-card">
+                                    <div class="number" id="gamesCount">0</div>
+                                    <div class="label">Куплено игр</div>
+                                </div>
+                                <div class="stat-card">
+                                    <div class="number" id="accountAge">0</div>
+                                    <div class="label">Дней с нами</div>
+                                </div>
+                                <div class="stat-card">
+                                    <div class="number" id="activityScore">0</div>
+                                    <div class="label">Очки активности</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="profile-actions">
+                        <a href="setting.html" class="action-btn btn-edit">
+                            ⚙️ Настройки
+                        </a>
+                        <a href="purchases.html" class="action-btn btn-purchases">
+                            🛍️ Мои покупки
+                        </a>
+                        <a href="catalog.html" class="action-btn btn-settings">
+                            🎮 Каталог игр
+                        </a>
+                        <button class="action-btn btn-logout" id="confirmLogoutBtn">
+                            🚪 Выйти из аккаунта
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            profileContent.innerHTML = html;
+
+            // Обновляем статистику
+            updateStatistics(user);
+
+            // Назначаем обработчики для новых кнопок
+            document.getElementById('confirmLogoutBtn').addEventListener('click', confirmLogout);
+        }
+
+        // Обновление статистики
+        async function updateStatistics(user) {
+            try {
+                // Загружаем покупки
+                if (user.id) {
+                    const purchasesResponse = await fetch(`/api/purchases/${user.id}`);
+                    if (purchasesResponse.ok) {
+                        const purchasesData = await purchasesResponse.json();
+                        if (purchasesData.success) {
+                            document.getElementById('gamesCount').textContent = purchasesData.purchases?.length || 0;
+                        }
+                    }
+                }
+
+                // Возраст аккаунта
+                if (user.created_at) {
+                    try {
+                        const createdDate = new Date(user.created_at);
+                        const today = new Date();
+                        const diffTime = Math.abs(today - createdDate);
+                        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                        document.getElementById('accountAge').textContent = diffDays;
+                    } catch (e) {
+                        console.error('Ошибка расчета даты:', e);
+                    }
+                }
+
+                // Очки активности (простая логика)
+                let score = 0;
+                if (user.name) score += 10;
+                if (user.surname) score += 10;
+                if (user.email) score += 20;
+                if (user.number) score += 10;
+                if (user.date) score += 5;
+                document.getElementById('activityScore').textContent = score;
+
+            } catch (error) {
+                console.error('Ошибка загрузки статистики:', error);
+            }
+        }
+
+        // Загрузка последней активности
+        async function loadRecentActivity() {
+            try {
+                const activityList = document.getElementById('activityList');
+                const recentActivity = document.getElementById('recentActivity');
+
+                // Пример активности
+                const activities = [
+                    { icon: '👤', title: 'Регистрация аккаунта', time: 'Только что' },
+                    { icon: '🎮', title: 'Просмотр каталога игр', time: '5 минут назад' },
+                    { icon: '⚙️', title: 'Обновление профиля', time: 'Вчера' },
+                    { icon: '🛍️', title: 'Покупка игры', time: '3 дня назад' }
+                ];
+
+                let html = '';
+                activities.forEach(activity => {
+                    html += `
+                        <div class="activity-item">
+                            <div class="activity-icon">${activity.icon}</div>
+                            <div class="activity-content">
+                                <div class="activity-title">${activity.title}</div>
+                                <div class="activity-time">${activity.time}</div>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                activityList.innerHTML = html;
+                recentActivity.style.display = 'block';
+
+            } catch (error) {
+                console.error('Ошибка загрузки активности:', error);
+            }
+        }
+
+        // Подтверждение выхода
+        function confirmLogout() {
+            if (confirm('Вы уверены, что хотите выйти из аккаунта?')) {
+                logout();
+            }
+        }
+
+        // Выход из системы
+        function logout() {
+            console.log('Выход из системы...');
+            localStorage.clear();
+            sessionStorage.clear();
+            
+            // Показываем сообщение
+            const profileContent = document.getElementById('profileContent');
+            profileContent.innerHTML = `
+                <div style="text-align: center; padding: 100px 20px;">
+                    <div style="font-size: 64px; margin-bottom: 20px;">👋</div>
+                    <h2 style="color: #764ba2; margin-bottom: 20px;">Вы вышли из системы</h2>
+                    <p style="color: #666; margin-bottom: 30px;">Перенаправление на страницу входа...</p>
+                    <div class="loading-spinner" style="margin: 0 auto;"></div>
+                </div>
+            `;
+            
+            setTimeout(() => {
+                window.location.href = 'login.html';
+            }, 1500);
+        }
+
+        // Показ ошибки
+        function showError(message) {
+            const profileContent = document.getElementById('profileContent');
+            profileContent.innerHTML = `
+                <div class="error">
+                    <div style="font-size: 48px; margin-bottom: 20px;">❌</div>
+                    <h2>Ошибка!</h2>
+                    <p>${message}</p>
+                    <button onclick="window.location.href='login.html'">Перейти ко входу</button>
+                </div>
+            `;
+        }
+
+        // Показ предупреждения
+        function showWarning(message) {
+            // Можно добавить уведомление вверху страницы
+            const warning = document.createElement('div');
+            warning.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: #FF9800;
+                color: white;
+                padding: 15px 20px;
+                border-radius: 10px;
+                z-index: 1000;
+                box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+                animation: slideIn 0.3s ease;
+                max-width: 400px;
+            `;
+            warning.innerHTML = `
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <span style="font-size: 20px;">⚠️</span>
+                    <span>${message}</span>
+                </div>
+            `;
+            document.body.appendChild(warning);
+
+            setTimeout(() => {
+                warning.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => warning.remove(), 300);
+            }, 5000);
+
+            // Добавляем анимации
+            if (!document.querySelector('#animations')) {
+                const style = document.createElement('style');
+                style.id = 'animations';
+                style.textContent = `
+                    @keyframes slideIn {
+                        from { transform: translateX(100%); opacity: 0; }
+                        to { transform: translateX(0); opacity: 1; }
+                    }
+                    @keyframes slideOut {
+                        from { transform: translateX(0); opacity: 1; }
+                        to { transform: translateX(100%); opacity: 0; }
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+        }
+
+        // Настройка обработчиков событий
+        function setupEventListeners() {
+            // Поиск
+            const searchButton = document.getElementById('searchButton');
+            if (searchButton) {
+                searchButton.addEventListener('click', performSearch);
+            }
+
+            const searchInput = document.getElementById('searchInput');
+            if (searchInput) {
+                searchInput.addEventListener('keypress', function (e) {
+                    if (e.key === 'Enter') {
+                        performSearch();
+                    }
+                });
+            }
+
+            // Тема
+            const themeToggle = document.getElementById('themeToggle');
+            if (themeToggle) {
+                themeToggle.addEventListener('click', toggleTheme);
+                
+                // Проверяем сохраненную тему
+                const savedTheme = localStorage.getItem('theme');
+                if (savedTheme === 'dark') {
+                    document.body.classList.add('dark-theme');
+                    themeToggle.textContent = '☀️';
+                }
+            }
+        }
+
+        // Поиск по странице
+        function performSearch() {
+            const searchTerm = document.getElementById('searchInput').value.trim().toLowerCase();
+            
+            if (!searchTerm) {
+                alert('Введите текст для поиска');
+                return;
+            }
+
+            const content = document.body.textContent.toLowerCase();
+            
+            if (content.includes(searchTerm)) {
+                highlightText(searchTerm);
+                scrollToFirstMatch();
+            } else {
+                alert('Ничего не найдено');
+            }
+        }
+
+        // Подсветка текста
+        function highlightText(searchTerm) {
+            // Убираем предыдущие подсветки
+            const marks = document.querySelectorAll('mark');
+            marks.forEach(mark => {
+                const parent = mark.parentNode;
+                parent.replaceChild(document.createTextNode(mark.textContent), mark);
+                parent.normalize();
+            });
+
+            // Ищем и подсвечиваем
+            const walker = document.createTreeWalker(
+                document.body,
+                NodeFilter.SHOW_TEXT,
+                null,
+                false
+            );
+
+            const nodes = [];
+            let node;
+            while (node = walker.nextNode()) {
+                if (node.textContent.toLowerCase().includes(searchTerm) && 
+                    node.parentNode.tagName !== 'SCRIPT' && 
+                    node.parentNode.tagName !== 'STYLE') {
+                    nodes.push(node);
+                }
+            }
+
+            if (nodes.length > 0) {
+                nodes.forEach(node => {
+                    const span = document.createElement('mark');
+                    span.style.backgroundColor = 'yellow';
+                    span.style.color = 'black';
+                    span.style.padding = '2px 0';
+                    
+                    const text = node.textContent;
+                    const regex = new RegExp(`(${searchTerm})`, 'gi');
+                    const newText = text.replace(regex, '<mark style="background-color: yellow; color: black; padding: 2px 0;">$1</mark>');
+                    
+                    const temp = document.createElement('span');
+                    temp.innerHTML = newText;
+                    
+                    node.parentNode.replaceChild(temp, node);
+                });
+            }
+        }
+
+        // Прокрутка к первому совпадению
+        function scrollToFirstMatch() {
+            const firstMark = document.querySelector('mark');
+            if (firstMark) {
+                firstMark.scrollIntoView({ 
+                    behavior: 'smooth', 
+                    block: 'center' 
+                });
+                
+                // Мигание для привлечения внимания
+                firstMark.style.transition = 'background-color 0.5s';
+                firstMark.style.backgroundColor = '#ffeb3b';
+                setTimeout(() => {
+                    firstMark.style.backgroundColor = 'yellow';
+                }, 500);
+            }
+        }
+
+        // Переключение темы
+        function toggleTheme() {
+            const button = document.getElementById('themeToggle');
+            document.body.classList.toggle('dark-theme');
+            
+            if (document.body.classList.contains('dark-theme')) {
+                localStorage.setItem('theme', 'dark');
+                button.textContent = '☀️';
+            } else {
+                localStorage.setItem('theme', 'light');
+                button.textContent = '🌙';
+            }
+        }
+    </script>
+</body>
+</html>

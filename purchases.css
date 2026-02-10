@@ -1,0 +1,49 @@
+*{
+margin: 0;
+padding: 0;
+}
+body{
+background-color: #747474;
+width: auto;
+height: auto;
+}
+nav{
+width: auto;
+height: 100px;
+background: linear-gradient(45deg, #640ada 20%, #850dca 60%);
+}
+nav h1{
+font-size: 25px;
+margin-left: 500px;
+}
+nav button{
+background-color: rgb(115, 11, 156);
+width: 406px;
+margin-top: 10px;
+margin-right: 10px;
+margin-left: 5px;
+font-size: 25px;
+padding: 5px;
+border-radius: 25px;
+
+}
+nav button:hover{
+background: linear-gradient(45deg, #540eb1 20%, #150985 40%);
+}
+
+.button-menu{
+width: auto;
+height: 60px;
+}
+.button-menu button{
+background-color: rgb(161, 155, 155);
+width: 200px;
+padding: 10px;
+margin-top: 10px;
+margin-left: 150px;
+margin-right: 20px;
+border-radius: 15px;
+}
+.button-menu button:hover{
+background: linear-gradient(45deg, #540eb1 20%, #150985 40%);
+}

@@ -1,0 +1,233 @@
+body {
+margin: 0;
+padding: 0;
+font-family: Arial, sans-serif;
+transition: background-color 0.3s, color 0.3s;
+}
+
+.menu {
+background: #333;
+padding: 15px 30px;
+display: flex;
+align-items: center;
+gap: 20px;
+transition: background-color 0.3s, color 0.3s;
+}
+
+.menu h1 {
+margin: 0;
+font-size: 24px;
+}
+
+.menu input {
+padding: 8px 15px;
+border: 1px solid #ddd;
+border-radius: 20px;
+flex-grow: 1;
+max-width: 300px;
+}
+
+.menu button {
+padding: 8px 20px;
+border: none;
+border-radius: 5px;
+cursor: pointer;
+background-color: #4CAF50;
+color: white;
+transition: background-color 0.3s;
+}
+
+.menu button:hover {
+background: linear-gradient(45deg, #054d15 10%, #2eb30d 50%);
+}
+
+.menu button a {
+color: white;
+text-decoration: none;
+}
+
+.Bach {
+display: flex;
+justify-content: center;
+align-items: center;
+min-height: calc(100vh - 70px);
+padding: 40px 20px;
+transition: background-color 0.3s, color 0.3s;
+}
+
+#recoveryForm {
+background-color: white;
+padding: 40px;
+border-radius: 10px;
+box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+width: 100%;
+max-width: 500px;
+transition: background-color 0.3s, color 0.3s;
+}
+
+h1 {
+text-align: center;
+color: #333;
+margin-bottom: 10px;
+}
+
+.subtitle {
+text-align: center;
+color: #666;
+margin-bottom: 30px;
+}
+
+.input-group {
+margin-bottom: 20px;
+}
+
+.input-group p {
+margin-bottom: 5px;
+font-weight: bold;
+color: #555;
+}
+
+.input-group input {
+width: 100%;
+padding: 12px 15px;
+border: 1px solid #ddd;
+border-radius: 5px;
+font-size: 16px;
+box-sizing: border-box;
+}
+
+.input-group small {
+color: #777;
+font-size: 12px;
+display: block;
+margin-top: 5px;
+}
+
+.btn-primary {
+width: 100%;
+padding: 12px;
+background-color: #4CAF50;
+color: white;
+border: none;
+border-radius: 5px;
+font-size: 16px;
+cursor: pointer;
+margin-top: 10px;
+transition: background-color 0.3s;
+}
+
+.btn-primary:hover {
+background-color: #45a049;
+}
+
+.btn-secondary {
+width: 100%;
+padding: 12px;
+background-color: #6c757d;
+color: white;
+border: none;
+border-radius: 5px;
+font-size: 16px;
+cursor: pointer;
+margin-top: 10px;
+transition: background-color 0.3s;
+}
+
+.btn-secondary:hover {
+background-color: #5a6268;
+}
+
+.links {
+text-align: center;
+margin-top: 20px;
+}
+
+.links a {
+color: #4CAF50;
+text-decoration: none;
+}
+
+.links a:hover {
+text-decoration: underline;
+}
+
+.message {
+padding: 10px;
+border-radius: 5px;
+margin: 10px 0;
+text-align: center;
+}
+
+.message.error {
+background-color: #ffebee;
+color: #c62828;
+border: 1px solid #ffcdd2;
+}
+
+.message.success {
+background-color: #e8f5e9;
+color: #2e7d32;
+border: 1px solid #c8e6c9;
+}
+
+.message.info {
+background-color: #e3f2fd;
+color: #1565c0;
+border: 1px solid #bbdefb;
+}
+
+/* Темная тема */
+body.dark-mode {
+background-color: #121212;
+color: #ffffff;
+}
+
+body.dark-mode .menu {
+background-color: #1e1e1e;
+}
+
+body.dark-mode .Bach {
+background-color: #121212;
+}
+
+body.dark-mode #recoveryForm {
+background-color: #1e1e1e;
+color: #ffffff;
+box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+}
+
+body.dark-mode h1 {
+color: #ffffff;
+}
+
+body.dark-mode .subtitle {
+color: #bbbbbb;
+}
+
+body.dark-mode .input-group p {
+color: #dddddd;
+}
+
+body.dark-mode .input-group input {
+background-color: #2d2d2d;
+border-color: #444;
+color: #ffffff;
+}
+
+body.dark-mode .message.error {
+background-color: #311b1b;
+color: #ff8a8a;
+border-color: #5c2a2a;
+}
+
+body.dark-mode .message.success {
+background-color: #1b311b;
+color: #8aff8a;
+border-color: #2a5c2a;
+}
+
+body.dark-mode .message.info {
+background-color: #1b2a31;
+color: #8ac6ff;
+border-color: #2a4a5c;
+}

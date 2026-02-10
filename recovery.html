@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Восстановление пароля</title>
+<link rel="stylesheet" href="recovery.css">
+<style>
+.step {
+display: none;
+}
+.step.active {
+display: block;
+}
+.error {
+color: #ff4444;
+font-size: 14px;
+margin-top: 5px;
+}
+.success {
+color: #00C851;
+font-size: 14px;
+margin-top: 5px;
+}
+.code-inputs {
+display: flex;
+gap: 10px;
+justify-content: center;
+margin: 20px 0;
+}
+.code-input {
+width: 40px;
+height: 50px;
+text-align: center;
+font-size: 24px;
+border: 2px solid #ccc;
+border-radius: 5px;
+outline: none;
+}
+.code-input:focus {
+border-color: #4CAF50;
+}
+.resend-link {
+color: #4CAF50;
+cursor: pointer;
+text-decoration: underline;
+margin-top: 10px;
+display: inline-block;
+}
+.resend-link.disabled {
+color: #ccc;
+cursor: not-allowed;
+}
+</style>
+</head>
+
+<body>
+<div class="menu">
+<h1>Image</h1>
+<input type="text" id="searchInput" placeholder="⚓ Search">
+<button id="searchButton">Поиск по странице</button>
+<button class="btn"><a href="login.html">Войти</a></button>
+<button class="btna"><a href="profile.html">Личный кабинет</a></button>
+<button class="katalog"><a href="catalog.html">Каталог игр</a></button>
+<button class="lamp" id="themeToggle">💡</button>
+</div>
+<div id="content">
+<div class="Bach">
+<div id="recoveryForm">
+<!-- Шаг 1: Ввод email -->
+<div class="step active" id="step1">
+<h1>Восстановление пароля</h1>
+<p class="subtitle">Введите email, указанный при регистрации</p>
+<div class="input-group">
+<p>✉️ Email</p>
+<input class="Jopa" type="email" id="email" placeholder="Введите ваш email" required>
+</div>
+<div id="step1Message" class="message"></div>
+<button type="button" onclick="requestRecoveryCode()" class="btn-primary">
+Получить код восстановления
+</button>
+<div class="links">
+<a href="login.html">Вернуться ко входу</a>
+</div>
+</div>
+</div>
+
+<!-- Шаг 2: Ввод кода подтверждения -->
+<div class="step" id="step2">
+<h1>Подтверждение</h1>
+<p class="subtitle">Введите 6-значный код, отправленный на email</p>
+<div id="emailDisplay" style="margin-bottom: 20px; font-weight: bold;"></div>
+<div class="code-inputs" id="codeContainer">
+<!-- Код будет сгенерирован JavaScript -->
+</div>
+<div id="step2Message" class="message"></div>
+<div style="text-align: center; margin: 20px 0;">
+<span id="timerText">Отправить код повторно через: 60 сек</span><br>
+<a href="javascript:void(0)" onclick="resendCode()" id="resendLink" class="resend-link disabled">
+Отправить код повторно
+</a>
+</div>
+<button type="button" onclick="verifyCode()" class="btn-primary">
+Подтвердить код
+</button>
+<button type="button" onclick="goToStep(1)" class="btn-secondary">
+Назад
+</button>
+</div>
+
+<!-- Шаг 3: Ввод нового пароля -->
+<div class="step" id="step3">
+<h1>Новый пароль</h1>
+<p class="subtitle">Введите новый пароль для вашего аккаунта</p>
+<div class="input-group">
+<p>🔒 Новый пароль</p>
+<input type="password" id="newPassword" placeholder="Введите новый пароль" required>
+<small>Пароль должен быть не менее 6 символов</small>
+</div>
+<div class="input-group">
+<p>🔒 Подтвердите пароль</p>
+<input type="password" id="confirmPassword" placeholder="Повторите новый пароль" required>
+</div>
+<div id="passwordStrength" style="margin: 10px 0;">
+<div style="height: 5px; background: #eee; border-radius: 3px;">
+<div id="strengthBar" style="height: 100%; width: 0%; background: #ccc; border-radius: 3px; transition: width 0.3s;"></div>
+</div>
+<small id="strengthText">Введите пароль</small>
+</div>
+<div id="step3Message" class="message"></div>
+<button type="button" onclick="resetPassword()" class="btn-primary">
+Сохранить новый пароль
+</button>
+<button type="button" onclick="goToStep(2)" class="btn-secondary">
+Назад
+</button>
+</div>
+
+<!-- Шаг 4: Успешное восстановление -->
+<div class="step" id="step4">
+<div style="text-align: center; padding: 40px 20px;">
+<div style="font-size: 48px; margin-bottom: 20px;">✅</div>
+<h1>Пароль успешно изменен!</h1>
+<p>Ваш пароль был успешно восстановлен.</p>
+<p>Теперь вы можете войти в систему с новым паролем.</p>
+<div style="margin-top: 30px;">
+<button onclick="window.location.href='login.html'" class="btn-primary">
+Перейти ко входу
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<script>
+let recoveryData = {
+email: '',
+code: '',
+serverCode: ''
+};
+let countdown = 60;
+let countdownInterval = null;
+
+// Инициализация
+document.addEventListener('DOMContentLoaded', function() {
+setupCodeInputs();
+setupThemeToggle();
+setupPasswordStrength();
+});
+
+// Настройка ввода кода
+function setupCodeInputs() {
+const container = document.getElementById('codeContainer');
+container.innerHTML = '';
+for (let i = 0; i < 6; i++) {
+const input = document.createElement('input');
+input.type = 'text';
+input.maxLength = 1;
+input.className = 'code-input';
+input.dataset.index = i;
+input.addEventListener('input', function(e) {
+const value = e.target.value;
+const index = parseInt(e.target.dataset.index);
+// Переход к следующему полю
+if (value && index < 5) {
+document.querySelector(`.code-input[data-index="${index + 1}"]`).focus();
+}
+// Проверка на цифры
+if (!/^\d*$/.test(value)) {
+e.target.value = '';
+}
+});
+input.addEventListener('keydown', function(e) {
+const index = parseInt(e.target.dataset.index);
+// Переход к предыдущему полю при нажатии Backspace
+if (e.key === 'Backspace' && !e.target.value && index > 0) {
+document.querySelector(`.code-input[data-index="${index - 1}"]`).focus();
+}
+});
+container.appendChild(input);
+}
+}
+
+// Шаг 1: Запрос кода восстановления
+async function requestRecoveryCode() {
+const email = document.getElementById('email').value.trim();
+const messageDiv = document.getElementById('step1Message');
+if (!email) {
+showMessage(messageDiv, 'Введите email', 'error');
+return;
+}
+if (!validateEmail(email)) {
+showMessage(messageDiv, 'Введите корректный email', 'error');
+return;
+}
+showMessage(messageDiv, 'Отправка запроса...', 'info');
+try {
+const response = await fetch('/api/recovery/request', {
+method: 'POST',
+headers: {
+'Content-Type': 'application/json'
+},
+body: JSON.stringify({ email })
+});
+const data = await response.json();
+if (response.ok && data.success) {
+recoveryData.email = email;
+recoveryData.serverCode = data.code; // В демо берем из ответа
+// В реальном приложении здесь нужно удалить эту строку:
+console.log('Код восстановления (для демо):', data.code);
+showMessage(messageDiv, 'Код отправлен на email', 'success');
+setTimeout(() => {
+goToStep(2);
+startCountdown();
+}, 1000);
+} else {
+showMessage(messageDiv, data.error || 'Ошибка отправки кода', 'error');
+}
+} catch (error) {
+console.error('Ошибка:', error);
+showMessage(messageDiv, 'Ошибка соединения с сервером', 'error');
+}
+}
+
+// Шаг 2: Проверка кода
+function verifyCode() {
+const code = getCodeFromInputs();
+const messageDiv = document.getElementById('step2Message');
+if (code.length !== 6) {
+showMessage(messageDiv, 'Введите полный код из 6 цифр', 'error');
+return;
+}
+// В демо проверяем код из response
+// В реальном приложении нужно проверять код через API
+if (code === recoveryData.serverCode) {
+recoveryData.code = code;
+showMessage(messageDiv, 'Код подтвержден', 'success');
+setTimeout(() => goToStep(3), 1000);
+} else {
+showMessage(messageDiv, 'Неверный код подтверждения', 'error');
+}
+}
+
+// Шаг 3: Сброс пароля
+async function resetPassword() {
+const newPassword = document.getElementById('newPassword').value;
+const confirmPassword = document.getElementById('confirmPassword').value;
+const messageDiv = document.getElementById('step3Message');
+if (!newPassword || !confirmPassword) {
+showMessage(messageDiv, 'Заполните все поля', 'error');
+return;
+}
+if (newPassword.length < 6) {
+showMessage(messageDiv, 'Пароль должен быть не менее 6 символов', 'error');
+return;
+}
+if (newPassword !== confirmPassword) {
+showMessage(messageDiv, 'Пароли не совпадают', 'error');
+return;
+}
+showMessage(messageDiv, 'Изменение пароля...', 'info');
+try {
+const response = await fetch('/api/recovery/reset', {
+method: 'POST',
+headers: {
+'Content-Type': 'application/json'
+},
+body: JSON.stringify({
+email: recoveryData.email,
+code: recoveryData.code,
+newPassword: newPassword,
+confirmPassword: confirmPassword
+})
+});
+const data = await response.json();
+if (response.ok && data.success) {
+showMessage(messageDiv, 'Пароль успешно изменен!', 'success');
+setTimeout(() => goToStep(4), 1000);
+} else {
+showMessage(messageDiv, data.error || 'Ошибка изменения пароля', 'error');
+}
+} catch (error) {
+console.error('Ошибка:', error);
+showMessage(messageDiv, 'Ошибка соединения с сервером', 'error');
+}
+}
+
+// Переход между шагами
+function goToStep(stepNumber) {
+// Скрыть все шаги
+document.querySelectorAll('.step').forEach(step => {
+step.classList.remove('active');
+});
+// Показать нужный шаг
+document.getElementById(`step${stepNumber}`).classList.add('active');
+// Обновить отображение email на шаге 2
+if (stepNumber === 2) {
+document.getElementById('emailDisplay').textContent = recoveryData.email;
+}
+// Очистить сообщения
+document.querySelectorAll('.message').forEach(msg => {
+msg.textContent = '';
+msg.className = 'message';
+});
+}
+
+// Таймер для повторной отправки кода
+function startCountdown() {
+clearInterval(countdownInterval);
+countdown = 60;
+const timerText = document.getElementById('timerText');
+const resendLink = document.getElementById('resendLink');
+resendLink.classList.add('disabled');
+countdownInterval = setInterval(() => {
+countdown--;
+timerText.textContent = `Отправить код повторно через: ${countdown} сек`;
+if (countdown <= 0) {
+clearInterval(countdownInterval);
+timerText.textContent = '';
+resendLink.classList.remove('disabled');
+}
+}, 1000);
+}
+
+// Повторная отправка кода
+function resendCode() {
+const resendLink = document.getElementById('resendLink');
+if (resendLink.classList.contains('disabled')) return;
+requestRecoveryCode();
+}
+
+// Получение кода из input полей
+function getCodeFromInputs() {
+const inputs = document.querySelectorAll('.code-input');
+let code = '';
+inputs.forEach(input => {
+code += input.value;
+});
+return code;
+}
+
+// Валидация email
+function validateEmail(email) {
+const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+return re.test(email);
+}
+
+// Отображение сообщений
+function showMessage(element, text, type) {
+element.textContent = text;
+element.className = 'message ' + type;
+}
+
+// Проверка сложности пароля
+function setupPasswordStrength() {
+const passwordInput = document.getElementById('newPassword');
+const strengthBar = document.getElementById('strengthBar');
+const strengthText = document.getElementById('strengthText');
+passwordInput.addEventListener('input', function() {
+const password = this.value;
+let strength = 0;
+let text = 'Введите пароль';
+let color = '#ccc';
+if (password.length >= 6) strength += 25;
+if (/[A-Z]/.test(password)) strength += 25;
+if (/[0-9]/.test(password)) strength += 25;
+if (/[^A-Za-z0-9]/.test(password)) strength += 25;
+if (strength > 75) {
+text = 'Надежный пароль';
+color = '#00C851';
+} else if (strength > 50) {
+text = 'Средний пароль';
+color = '#ffbb33';
+} else if (strength > 25) {
+text = 'Слабый пароль';
+color = '#ff4444';
+}
+strengthBar.style.width = strength + '%';
+strengthBar.style.backgroundColor = color;
+strengthText.textContent = text;
+strengthText.style.color = color;
+});
+}
+
+// Тема
+function setupThemeToggle() {
+const button = document.getElementById('themeToggle');
+const menuElement = document.querySelector('.menu');
+const bachElement = document.querySelector('.Bach');
+let isDark = false;
+
+button.addEventListener('click', function () {
+if (isDark) {
+document.body.style.backgroundColor = 'white';
+document.body.style.color = 'black';
+if (menuElement) {
+menuElement.style.backgroundColor = '#6d6969';
+menuElement.style.color = 'black';
+}
+if (bachElement) {
+bachElement.style.backgroundColor = '#6d6969';
+bachElement.style.color = 'black';
+}
+button.textContent = '💡';
+} else {
+document.body.style.backgroundColor = 'black';
+document.body.style.color = 'white';
+if (menuElement) {
+menuElement.style.backgroundColor = '#333';
+menuElement.style.color = 'white';
+}
+if (bachElement) {
+bachElement.style.backgroundColor = '#333';
+bachElement.style.color = 'white';
+}
+button.textContent = '🌙';
+}
+isDark = !isDark;
+});
+document.getElementById('searchButton').addEventListener('click', function () {
+const searchTerm = document.getElementById('searchInput').value.trim().toLowerCase();
+
+// Проверяем, не пустой ли поиск
+if (!searchTerm) {
+alert('Введите текст для поиска');
+return;
+}
+
+const content = document.getElementById('content').textContent.toLowerCase();
+
+if (content.includes(searchTerm)) {
+highlightText(searchTerm);
+} else {
+alert('Ничего не найдено');
+}
+});
+
+function highlightText(searchTerm) {
+const contentDiv = document.getElementById('content');
+const content = contentDiv.innerHTML;
+
+// Сначала убираем все предыдущие подсветки
+let cleanContent = content.replace(/<mark>|<\/mark>/gi, '');
+
+// Подсвечиваем только если есть результат
+const regex = new RegExp(`(${searchTerm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+const highlighted = cleanContent.replace(regex, '<mark>$1</mark>');
+
+// Проверяем, действительно ли что-то нашлось
+if (highlighted !== cleanContent) {
+contentDiv.innerHTML = highlighted;
+
+// Прокручиваем к первому найденному элементу
+const firstMark = contentDiv.querySelector('mark');
+if (firstMark) {
+firstMark.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+} else {
+alert('Ничего не найдено');
+}
+}
+
+// Добавляем поиск по нажатию Enter
+document.getElementById('searchInput').addEventListener('keypress', function (e) {
+if (e.key === 'Enter') {
+document.getElementById('searchButton').click();
+}
+});
+
+// Добавляем кнопку для сброса подсветки
+function clearHighlight() {
+const contentDiv = document.getElementById('content');
+const content = contentDiv.innerHTML;
+const cleanContent = content.replace(/<mark>|<\/mark>/gi, '');
+contentDiv.innerHTML = cleanContent;
+document.getElementById('searchInput').value = '';
+}
+}
+</script>
+</body>
+</html>

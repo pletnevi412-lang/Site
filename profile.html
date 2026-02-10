@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Профиль - Game Store</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .menu {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+        }
+        
+        .logo a {
+            color: #3742fa;
+            text-decoration: none;
+            font-size: 24px;
+            font-weight: 800;
+        }
+        
+        .nav-buttons a {
+            margin-left: 15px;
+            padding: 10px 20px;
+            background: #3742fa;
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            font-weight: 600;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+        
+        .profile-header {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            color: #3742fa;
+            margin-bottom: 20px;
+            font-size: 36px;
+        }
+        
+        .user-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .info-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #3742fa;
+        }
+        
+        .info-card h3 {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .info-card p {
+            font-size: 18px;
+            font-weight: 600;
+            color: #2d3436;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+        
+        .stat-card {
+            background: linear-gradient(45deg, #3742fa, #ff6b81);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        
+        .stat-label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        .section-title {
+            color: white;
+            font-size: 24px;
+            margin: 40px 0 20px 0;
+        }
+        
+        .purchases-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+        
+        .purchase-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+        
+        .purchase-image {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+        }
+        
+        .purchase-info {
+            padding: 20px;
+        }
+        
+        .purchase-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: #2d3436;
+        }
+        
+        .purchase-date, .purchase-price {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+        
+        .no-purchases {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            text-align: center;
+            color: #666;
+        }
+        
+        .logout-btn {
+            background: #ff4757;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+        
+        .loading {
+            text-align: center;
+            color: white;
+            font-size: 18px;
+            padding: 40px;
+        }
+        
+        .error {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            color: #ff4757;
+            text-align: center;
+        }
+        
+        @media (max-width: 768px) {
+            .menu {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .profile-header {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="menu">
+        <div class="logo">
+            <a href="/">🎮 GameStore</a>
+        </div>
+        <div class="nav-buttons">
+            <a href="/">🏠 Главная</a>
+            <a href="/catalog">🛒 Каталог</a>
+            <a href="/purchases">📦 Мои покупки</a>
+            <a href="/login">🔐 Выход</a>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div class="profile-header">
+            <h1 id="userName">Загрузка...</h1>
+            
+            <div class="user-info" id="userInfo">
+                <div class="loading">Загрузка данных...</div>
+            </div>
+            
+            <div class="stats" id="stats">
+                <!-- Статистика загрузится здесь -->
+            </div>
+            
+            <button class="logout-btn" onclick="logout()">Выйти из аккаунта</button>
+        </div>
+        
+        <h2 class="section-title">🎮 Мои покупки</h2>
+        
+        <div id="purchasesContainer">
+            <div class="loading">Загрузка покупок...</div>
+        </div>
+    </div>
+    
+    <script>
+        let currentUser = null;
+        
+        // Загружаем данные пользователя
+        function loadUserData() {
+            try {
+                const userData = localStorage.getItem('user');
+                if (userData) {
+                    currentUser = JSON.parse(userData);
+                    displayUserInfo(currentUser);
+                    loadUserPurchases(currentUser.id);
+                    loadUserStats(currentUser.id);
+                } else {
+                    // Если пользователь не авторизован
+                    document.getElementById('userInfo').innerHTML = `
+                        <div class="error">
+                            <p>Вы не авторизованы</p>
+                            <a href="/login" style="
+                                display: inline-block;
+                                padding: 10px 20px;
+                                background: #3742fa;
+                                color: white;
+                                text-decoration: none;
+                                border-radius: 5px;
+                                margin-top: 10px;
+                            ">Войти</a>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('Ошибка загрузки пользователя:', error);
+                showError('Ошибка загрузки данных пользователя');
+            }
+        }
+        
+        // Отображаем информацию о пользователе
+        function displayUserInfo(user) {
+            document.getElementById('userName').textContent = `${user.name} ${user.surname}`;
+            
+            document.getElementById('userInfo').innerHTML = `
+                <div class="info-card">
+                    <h3>Email</h3>
+                    <p>${user.email}</p>
+                </div>
+                <div class="info-card">
+                    <h3>Дата рождения</h3>
+                    <p>${user.date ? new Date(user.date).toLocaleDateString('ru-RU') : 'Не указана'}</p>
+                </div>
+                <div class="info-card">
+                    <h3>Телефон</h3>
+                    <p>${user.number || 'Не указан'}</p>
+                </div>
+                <div class="info-card">
+                    <h3>Дата регистрации</h3>
+                    <p>${user.created_at ? new Date(user.created_at).toLocaleDateString('ru-RU') : 'Неизвестно'}</p>
+                </div>
+            `;
+        }
+        
+        // Загружаем покупки пользователя
+        async function loadUserPurchases(userId) {
+            try {
+                const response = await fetch(`/api/purchases/${userId}`);
+                if (!response.ok) {
+                    throw new Error('Ошибка загрузки покупок');
+                }
+                const data = await response.json();
+                
+                if (data.success) {
+                    displayPurchases(data.purchases);
+                } else {
+                    showPurchasesError(data.error || 'Ошибка загрузки покупок');
+                }
+            } catch (error) {
+                console.error('Ошибка загрузки покупок:', error);
+                showPurchasesError('Ошибка загрузки покупок');
+            }
+        }
+        
+        // Загружаем статистику пользователя (имитация)
+        function loadUserStats(userId) {
+            // Имитируем загрузку статистики
+            setTimeout(() => {
+                document.getElementById('stats').innerHTML = `
+                    <div class="stat-card">
+                        <div class="stat-value">${Math.floor(Math.random() * 10) + 1}</div>
+                        <div class="stat-label">Игр куплено</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">$${(Math.random() * 500 + 50).toFixed(2)}</div>
+                        <div class="stat-label">Всего потрачено</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">${Math.floor(Math.random() * 30) + 1}</div>
+                        <div class="stat-label">Дней с нами</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">${Math.floor(Math.random() * 5) + 1}</div>
+                        <div class="stat-label">Активных игр</div>
+                    </div>
+                `;
+            }, 1000);
+        }
+        
+        // Отображаем покупки
+        function displayPurchases(purchases) {
+            const container = document.getElementById('purchasesContainer');
+            
+            if (!purchases || purchases.length === 0) {
+                container.innerHTML = `
+                    <div class="no-purchases">
+                        <h3>У вас пока нет покупок</h3>
+                        <p>Посетите каталог игр, чтобы сделать первую покупку!</p>
+                        <a href="/catalog" style="
+                            display: inline-block;
+                            padding: 10px 20px;
+                            background: #3742fa;
+                            color: white;
+                            text-decoration: none;
+                            border-radius: 5px;
+                            margin-top: 15px;
+                        ">Перейти в каталог</a>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = purchases.map(purchase => `
+                <div class="purchase-card">
+                    <img src="${purchase.image_url || 'https://via.placeholder.com/300x150?text=No+Image'}" 
+                         alt="${purchase.title}" class="purchase-image">
+                    <div class="purchase-info">
+                        <h3 class="purchase-title">${purchase.title}</h3>
+                        <p class="purchase-date">
+                            📅 ${purchase.purchase_date ? new Date(purchase.purchase_date).toLocaleDateString('ru-RU') : 'Неизвестно'}
+                        </p>
+                        <p class="purchase-price">
+                            💰 $${purchase.amount ? parseFloat(purchase.amount).toFixed(2) : '0.00'}
+                        </p>
+                        <button onclick="playGame(${purchase.game_id})" style="
+                            width: 100%;
+                            padding: 10px;
+                            background: #2ed573;
+                            color: white;
+                            border: none;
+                            border-radius: 5px;
+                            margin-top: 10px;
+                            cursor: pointer;
+                        ">▶️ Играть</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        // Имитация запуска игры
+        function playGame(gameId) {
+            alert(`Запуск игры (ID: ${gameId})\n\nЭта функция в разработке. Скоро вы сможете играть прямо в браузере!`);
+        }
+        
+        // Выход из аккаунта
+        function logout() {
+            if (confirm('Вы уверены, что хотите выйти?')) {
+                localStorage.removeItem('user');
+                window.location.href = '/login';
+            }
+        }
+        
+        // Показываем ошибку
+        function showError(message) {
+            document.getElementById('userInfo').innerHTML = `
+                <div class="error">
+                    <p>${message}</p>
+                    <button onclick="loadUserData()" style="
+                        padding: 10px 20px;
+                        background: #3742fa;
+                        color: white;
+                        border: none;
+                        border-radius: 5px;
+                        margin-top: 10px;
+                        cursor: pointer;
+                    ">Повторить</button>
+                </div>
+            `;
+        }
+        
+        function showPurchasesError(message) {
+            document.getElementById('purchasesContainer').innerHTML = `
+                <div class="error">
+                    <p>${message}</p>
+                    <button onclick="loadUserPurchases(${currentUser?.id || 1})" style="
+                        padding: 10px 20px;
+                        background: #3742fa;
+                        color: white;
+                        border: none;
+                        border-radius: 5px;
+                        margin-top: 10px;
+                        cursor: pointer;
+                    ">Повторить</button>
+                </div>
+            `;
+        }
+        
+        // Инициализация
+        document.addEventListener('DOMContentLoaded', loadUserData);
+    </script>
+</body>
+</html>

@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Каталог игр - Game Store</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .menu {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+        }
+        
+        .logo a {
+            color: #3742fa;
+            text-decoration: none;
+            font-size: 24px;
+            font-weight: 800;
+        }
+        
+        .search-container {
+            flex: 1;
+            max-width: 500px;
+            margin: 0 20px;
+        }
+        
+        #searchInput {
+            width: 100%;
+            padding: 12px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 25px;
+            font-size: 16px;
+            outline: none;
+        }
+        
+        .nav-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .nav-buttons a {
+            padding: 10px 20px;
+            background: #3742fa;
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            font-weight: 600;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+        
+        h1 {
+            color: white;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 36px;
+        }
+        
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 30px;
+        }
+        
+        .game-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s;
+        }
+        
+        .game-card:hover {
+            transform: translateY(-10px);
+        }
+        
+        .game-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+        
+        .game-info {
+            padding: 20px;
+        }
+        
+        .game-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: #2d3436;
+        }
+        
+        .game-description {
+            color: #666;
+            margin-bottom: 15px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        
+        .game-meta {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .game-price {
+            font-size: 24px;
+            font-weight: 700;
+            color: #3742fa;
+            margin-bottom: 15px;
+        }
+        
+        .buy-button {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(45deg, #3742fa, #ff6b81);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.3s;
+        }
+        
+        .buy-button:hover {
+            opacity: 0.9;
+        }
+        
+        .buy-button.purchased {
+            background: #2ed573;
+            cursor: default;
+        }
+        
+        .loading {
+            text-align: center;
+            color: white;
+            font-size: 18px;
+            padding: 40px;
+        }
+        
+        .error {
+            text-align: center;
+            color: #ff4757;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px;
+        }
+        
+        .filters {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        
+        select, input {
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+        }
+        
+        @media (max-width: 768px) {
+            .menu {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .search-container {
+                width: 100%;
+                max-width: 100%;
+            }
+            
+            .games-grid {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="menu">
+        <div class="logo">
+            <a href="/">🎮 GameStore</a>
+        </div>
+        
+        <div class="search-container">
+            <input type="text" id="searchInput" placeholder="🔍 Поиск игр...">
+        </div>
+        
+        <div class="nav-buttons">
+            <a href="/">🏠 Главная</a>
+            <a href="/login">🔐 Вход</a>
+            <a href="/register">📝 Регистрация</a>
+            <a href="/profile">👤 Профиль</a>
+        </div>
+    </div>
+    
+    <div class="container">
+        <h1>🎮 Каталог игр</h1>
+        
+        <div class="filters">
+            <select id="genreFilter">
+                <option value="">Все жанры</option>
+                <option value="RPG">RPG</option>
+                <option value="Action">Action</option>
+                <option value="Adventure">Adventure</option>
+                <option value="Sandbox">Sandbox</option>
+            </select>
+            
+            <select id="sortFilter">
+                <option value="title">По названию</option>
+                <option value="price_asc">Цена (низкая → высокая)</option>
+                <option value="price_desc">Цена (высокая → низкая)</option>
+            </select>
+            
+            <input type="number" id="maxPrice" placeholder="Макс. цена" min="0">
+        </div>
+        
+        <div id="gamesContainer">
+            <div class="loading">Загрузка игр...</div>
+        </div>
+    </div>
+    
+    <script>
+        let allGames = [];
+        let currentUser = null;
+        
+        // Загружаем данные пользователя
+        function loadUserData() {
+            try {
+                const userData = localStorage.getItem('user');
+                if (userData) {
+                    currentUser = JSON.parse(userData);
+                    console.log('Пользователь загружен:', currentUser);
+                }
+            } catch (error) {
+                console.error('Ошибка загрузки пользователя:', error);
+            }
+        }
+        
+        // Загружаем игры
+        async function loadGames() {
+            try {
+                const response = await fetch('/api/games');
+                if (!response.ok) {
+                    throw new Error('Ошибка загрузки игр');
+                }
+                const data = await response.json();
+                
+                if (data.success) {
+                    allGames = data.games;
+                    displayGames(allGames);
+                    
+                    // Загружаем покупки пользователя
+                    if (currentUser) {
+                        loadUserPurchases(currentUser.id);
+                    }
+                } else {
+                    showError(data.error || 'Ошибка загрузки игр');
+                }
+            } catch (error) {
+                console.error('Ошибка загрузки игр:', error);
+                showError('Ошибка загрузки игр. Проверьте подключение к серверу.');
+            }
+        }
+        
+        // Загружаем покупки пользователя
+        async function loadUserPurchases(userId) {
+            try {
+                const response = await fetch(`/api/purchases/${userId}`);
+                if (!response.ok) {
+                    // Если покупок нет, это нормально
+                    return;
+                }
+                const data = await response.json();
+                
+                if (data.success && data.purchases) {
+                    const purchasedGames = data.purchases.map(p => p.game_id);
+                    updateBuyButtons(purchasedGames);
+                }
+            } catch (error) {
+                console.error('Ошибка загрузки покупок:', error);
+            }
+        }
+        
+        // Обновляем кнопки покупки
+        function updateBuyButtons(purchasedGames) {
+            document.querySelectorAll('.game-card').forEach(card => {
+                const gameId = parseInt(card.dataset.gameId);
+                const button = card.querySelector('.buy-button');
+                
+                if (purchasedGames.includes(gameId)) {
+                    button.textContent = '✅ Куплено';
+                    button.classList.add('purchased');
+                    button.disabled = true;
+                }
+            });
+        }
+        
+        // Отображаем игры
+        function displayGames(games) {
+            const container = document.getElementById('gamesContainer');
+            
+            if (!games || games.length === 0) {
+                container.innerHTML = '<div class="error">Игры не найдены</div>';
+                return;
+            }
+            
+            container.innerHTML = games.map(game => `
+                <div class="game-card" data-game-id="${game.id}">
+                    <img src="${game.image_url || 'https://via.placeholder.com/300x200?text=No+Image'}" 
+                         alt="${game.title}" class="game-image">
+                    <div class="game-info">
+                        <h3 class="game-title">${game.title}</h3>
+                        <p class="game-description">${game.description || 'Описание отсутствует'}</p>
+                        <div class="game-meta">
+                            <span>🎮 ${game.genre || 'Не указан'}</span>
+                            <span>📱 ${game.platform || 'PC'}</span>
+                        </div>
+                        <div class="game-price">$${game.price.toFixed(2)}</div>
+                        <button class="buy-button" onclick="buyGame(${game.id})">
+                            Купить за $${game.price.toFixed(2)}
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        // Покупка игры
+        async function buyGame(gameId) {
+            if (!currentUser) {
+                alert('Для покупки игр необходимо войти в систему');
+                window.location.href = '/login';
+                return;
+            }
+            
+            const button = event.target;
+            const originalText = button.textContent;
+            
+            button.textContent = 'Обработка...';
+            button.disabled = true;
+            
+            try {
+                const response = await fetch('/api/purchases', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        user_id: currentUser.id,
+                        game_id: gameId
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    alert(data.message || 'Игра успешно куплена!');
+                    button.textContent = '✅ Куплено';
+                    button.classList.add('purchased');
+                    button.disabled = true;
+                } else {
+                    alert(data.error || 'Ошибка при покупке');
+                    button.textContent = originalText;
+                    button.disabled = false;
+                }
+            } catch (error) {
+                console.error('Ошибка покупки:', error);
+                alert('Ошибка соединения с сервером');
+                button.textContent = originalText;
+                button.disabled = false;
+            }
+        }
+        
+        // Фильтрация игр
+        function filterGames() {
+            let filteredGames = [...allGames];
+            
+            // Фильтр по жанру
+            const genre = document.getElementById('genreFilter').value;
+            if (genre) {
+                filteredGames = filteredGames.filter(game => 
+                    game.genre && game.genre.includes(genre)
+                );
+            }
+            
+            // Фильтр по цене
+            const maxPrice = parseFloat(document.getElementById('maxPrice').value);
+            if (maxPrice && !isNaN(maxPrice)) {
+                filteredGames = filteredGames.filter(game => game.price <= maxPrice);
+            }
+            
+            // Сортировка
+            const sortBy = document.getElementById('sortFilter').value;
+            switch (sortBy) {
+                case 'title':
+                    filteredGames.sort((a, b) => a.title.localeCompare(b.title));
+                    break;
+                case 'price_asc':
+                    filteredGames.sort((a, b) => a.price - b.price);
+                    break;
+                case 'price_desc':
+                    filteredGames.sort((a, b) => b.price - a.price);
+                    break;
+            }
+            
+            // Поиск
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            if (searchTerm) {
+                filteredGames = filteredGames.filter(game =>
+                    game.title.toLowerCase().includes(searchTerm) ||
+                    (game.description && game.description.toLowerCase().includes(searchTerm))
+                );
+            }
+            
+            displayGames(filteredGames);
+        }
+        
+        // Показываем ошибку
+        function showError(message) {
+            const container = document.getElementById('gamesContainer');
+            container.innerHTML = `
+                <div class="error">
+                    <h3>Ошибка</h3>
+                    <p>${message}</p>
+                    <button onclick="loadGames()" style="
+                        padding: 10px 20px;
+                        background: #3742fa;
+                        color: white;
+                        border: none;
+                        border-radius: 5px;
+                        cursor: pointer;
+                        margin-top: 10px;
+                    ">Повторить</button>
+                </div>
+            `;
+        }
+        
+        // Инициализация
+        document.addEventListener('DOMContentLoaded', () => {
+            loadUserData();
+            loadGames();
+            
+            // Навешиваем обработчики фильтров
+            document.getElementById('genreFilter').addEventListener('change', filterGames);
+            document.getElementById('sortFilter').addEventListener('change', filterGames);
+            document.getElementById('maxPrice').addEventListener('input', filterGames);
+            document.getElementById('searchInput').addEventListener('input', filterGames);
+        });
+    </script>
+</body>
+</html>
